@@ -2,12 +2,10 @@
 
 use libfuzzer_sys::fuzz_target;
 use robustone_core::ir::{
-    ArchitectureId, DecodeStatus, DecodedInstruction, Operand, RegisterId, RenderHints,
-    TextRenderProfile,
+    ArchitectureId, DecodeStatus, DecodedInstruction, InstructionGroup, Operand, RegisterId,
+    RenderHints, TextRenderProfile,
 };
-use robustone_core::{
-    Instruction, RenderOptions, render_disassembly, render_instruction_text,
-};
+use robustone_core::{Instruction, RenderOptions, render_disassembly, render_instruction_text};
 
 fn next_byte(data: &[u8], cursor: &mut usize) -> u8 {
     if data.is_empty() {
@@ -37,6 +35,7 @@ fn next_operand(data: &[u8], cursor: &mut usize) -> Operand {
         },
         1 => Operand::Immediate {
             value: next_i64(data, cursor),
+            unsigned_mask: u64::MAX,
         },
         2 => Operand::Memory {
             base: Some(next_register(data, cursor)),
@@ -65,7 +64,11 @@ fn build_instruction(data: &[u8]) -> Instruction {
     }
     .to_string();
     let operand_count = usize::from(next_byte(data, &mut cursor) % 5);
-    let size = if next_byte(data, &mut cursor) & 1 == 0 { 2 } else { 4 };
+    let size = if next_byte(data, &mut cursor) & 1 == 0 {
+        2
+    } else {
+        4
+    };
     let mut operands = Vec::new();
     for _ in 0..operand_count {
         operands.push(next_operand(data, &mut cursor));
@@ -88,7 +91,7 @@ fn build_instruction(data: &[u8]) -> Instruction {
         registers_written: vec![next_register(data, &mut cursor)],
         implicit_registers_read: Vec::new(),
         implicit_registers_written: Vec::new(),
-        groups: vec!["arithmetic".to_string()],
+        groups: vec![InstructionGroup::Arithmetic],
         effect: None,
         status: match next_byte(data, &mut cursor) % 4 {
             0 => DecodeStatus::Success,
@@ -114,6 +117,8 @@ fn options(profile: TextRenderProfile) -> RenderOptions {
     RenderOptions {
         text_profile: profile,
         alias_regs: false,
+        compat_aliases: true,
+        compressed_aliases: true,
         unsigned_immediate: false,
     }
 }
@@ -121,15 +126,16 @@ fn options(profile: TextRenderProfile) -> RenderOptions {
 fuzz_target!(|data: &[u8]| {
     let instruction = build_instruction(data);
 
-    let _ = render_instruction_text(&instruction, options(TextRenderProfile::Compat));
-    let _ = render_instruction_text(&instruction, options(TextRenderProfile::Canonical));
-    let _ = render_instruction_text(&instruction, options(TextRenderProfile::VerboseDebug));
+    let _ = render_instruction_text(&instruction, None, options(TextRenderProfile::Compat));
+    let _ = render_instruction_text(&instruction, None, options(TextRenderProfile::Canonical));
+    let _ = render_instruction_text(&instruction, None, options(TextRenderProfile::VerboseDebug));
     let _ = render_disassembly(
         "riscv32".to_string(),
         0,
         instruction.size,
         Vec::new(),
         &[instruction],
+        None,
         options(TextRenderProfile::Compat),
     );
 });
