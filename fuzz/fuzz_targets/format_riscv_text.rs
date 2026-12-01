@@ -6,6 +6,7 @@ use robustone_core::ir::{
     RenderHints, TextRenderProfile,
 };
 use robustone_core::{Instruction, RenderOptions, render_disassembly, render_instruction_text};
+use robustone_riscv::render::RiscVRenderer;
 
 fn next_byte(data: &[u8], cursor: &mut usize) -> u8 {
     if data.is_empty() {
@@ -126,16 +127,28 @@ fn options(profile: TextRenderProfile) -> RenderOptions {
 fuzz_target!(|data: &[u8]| {
     let instruction = build_instruction(data);
 
-    let _ = render_instruction_text(&instruction, None, options(TextRenderProfile::Compat));
-    let _ = render_instruction_text(&instruction, None, options(TextRenderProfile::Canonical));
-    let _ = render_instruction_text(&instruction, None, options(TextRenderProfile::VerboseDebug));
+    let _ = render_instruction_text(
+        &instruction,
+        Some(&RiscVRenderer),
+        options(TextRenderProfile::Compat),
+    );
+    let _ = render_instruction_text(
+        &instruction,
+        Some(&RiscVRenderer),
+        options(TextRenderProfile::Canonical),
+    );
+    let _ = render_instruction_text(
+        &instruction,
+        Some(&RiscVRenderer),
+        options(TextRenderProfile::VerboseDebug),
+    );
     let _ = render_disassembly(
         "riscv32".to_string(),
         0,
         instruction.size,
         Vec::new(),
         &[instruction],
-        None,
+        Some(&RiscVRenderer),
         options(TextRenderProfile::Compat),
     );
 });
