@@ -159,6 +159,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
+name = "inventory"
+version = "0.3.25"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6928282826c822ad91bf1c9a1cb90a30ba1c26770749929b4656cd6be829cd7c"
+dependencies = [
+ "rustversion",
+]
+
+[[package]]
 name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -239,13 +248,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
 
 [[package]]
+name = "robustone-arm"
+version = "0.1.0"
+dependencies = [
+ "bitflags",
+ "inventory",
+ "robustone-core",
+ "robustone-isa",
+ "robustone-isa-macros",
+]
+
+[[package]]
 name = "robustone-cli"
 version = "0.0.0"
 dependencies = [
  "clap",
  "hex",
  "lazy_static",
+ "robustone-arm",
  "robustone-core",
+ "robustone-loongarch",
+ "robustone-riscv",
+ "robustone-x86",
  "serde",
  "serde_json",
 ]
@@ -256,6 +280,7 @@ version = "0.0.0"
 dependencies = [
  "bitflags",
  "hex",
+ "inventory",
  "serde",
  "serde_json",
  "thiserror",
@@ -269,7 +294,67 @@ dependencies = [
  "libfuzzer-sys",
  "robustone-cli",
  "robustone-core",
+ "robustone-loongarch",
+ "robustone-riscv",
 ]
+
+[[package]]
+name = "robustone-isa"
+version = "0.1.0"
+dependencies = [
+ "bitflags",
+ "robustone-core",
+ "robustone-isa-macros",
+]
+
+[[package]]
+name = "robustone-isa-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
+name = "robustone-loongarch"
+version = "0.1.0"
+dependencies = [
+ "bitflags",
+ "inventory",
+ "robustone-core",
+ "robustone-isa",
+ "robustone-isa-macros",
+]
+
+[[package]]
+name = "robustone-riscv"
+version = "0.1.0"
+dependencies = [
+ "bitflags",
+ "hex",
+ "inventory",
+ "robustone-core",
+ "robustone-isa",
+ "robustone-isa-macros",
+]
+
+[[package]]
+name = "robustone-x86"
+version = "0.1.0"
+dependencies = [
+ "bitflags",
+ "inventory",
+ "robustone-core",
+ "robustone-isa",
+ "robustone-isa-macros",
+]
+
+[[package]]
+name = "rustversion"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "serde"
